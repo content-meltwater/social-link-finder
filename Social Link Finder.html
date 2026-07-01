@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Localized Social Profile Finder</title>
+    <style>
+        /* Modern Design System & CSS Variables */
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg-page: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #cbd5e1;
+            --alert-accent: #b45309;
+            --alert-bg: #fffbeb;
+            --radius: 10px;
+            --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Container Layout */
+        .app-card {
+            background: var(--bg-card);
+            width: 100%;
+            max-width: 550px;
+            padding: 32px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 6px;
+        }
+
+        .subtitle {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        /* Form Inputs */
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .optional-tag {
+            font-weight: normal;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+        }
+
+        /* Selection Controls Header */
+        .platform-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .selection-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn-link {
+            background: none;
+            border: none;
+            font-size: 0.8rem;
+            color: var(--primary);
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Platforms Grid */
+        .platform-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 26px;
+        }
+
+        .platform-card {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: var(--transition);
+            user-select: none;
+        }
+
+        .platform-card:hover {
+            background-color: #f8fafc;
+            border-color: #94a3b8;
+        }
+
+        .platform-card input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary);
+            margin-right: 12px;
+            cursor: pointer;
+        }
+
+        .platform-card svg {
+            width: 20px;
+            height: 20px;
+            margin-right: 8px;
+            fill: currentColor;
+            color: var(--text-muted);
+            transition: var(--transition);
+        }
+
+        /* Active highlight modifier classes synced via JS */
+        .platform-card.checked-active {
+            border-color: var(--primary);
+            background-color: rgba(79, 70, 229, 0.04);
+        }
+        .platform-card.checked-active svg {
+            color: var(--primary);
+        }
+
+        /* Layout Grid Controls */
+        .action-row {
+            display: grid;
+            grid-template-columns: 3fr 1fr;
+            gap: 12px;
+        }
+
+        button.btn-block {
+            padding: 14px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-search {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-search:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-clear {
+            background: #f1f5f9;
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+        }
+
+        .btn-clear:hover {
+            background: #e2e8f0;
+            color: var(--text-main);
+        }
+
+        /* Advisory Banner */
+        .alert-banner {
+            margin-top: 24px;
+            background-color: var(--alert-bg);
+            border-left: 4px solid var(--alert-accent);
+            padding: 14px;
+            border-radius: 6px;
+        }
+
+        .alert-banner p {
+            font-size: 0.825rem;
+            color: var(--alert-accent);
+            line-height: 1.4;
+        }
+
+        /* Responsive Breakpoints */
+        @media (max-width: 480px) {
+            .platform-grid {
+                grid-template-columns: 1fr;
+            }
+            .action-row {
+                grid-template-columns: 1fr;
+            }
+            .btn-clear {
+                order: 2;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-card">
+        <header>
+            <h1>Social Profile Finder</h1>
+            <p class="subtitle">Quickly discover official company social media networks</p>
+        </header>
+
+        <form id="finderForm" onsubmit="event.preventDefault();">
+            <div class="form-group">
+                <label for="companyName">Company Name *</label>
+                <input type="text" id="companyName" placeholder="e.g., BBC" required autocomplete="off">
+            </div>
+
+            <div class="form-group">
+                <label for="companyWebsite">Company Website <span class="optional-tag">(Optional)</span></label>
+                <input type="text" id="companyWebsite" placeholder="e.g., www.bbc.com" autocomplete="off">
+            </div>
+
+            <div class="form-group">
+                <label for="locationInput">Location <span class="optional-tag">(Optional - filters query)</span></label>
+                <input type="text" id="locationInput" placeholder="e.g., London, New York, Singapore" autocomplete="off">
+            </div>
+
+            <div class="platform-section">
+                <div class="platform-header">
+                    <label>Target Ecosystems</label>
+                    <div class="selection-actions">
+                        <button type="button" id="selectAll" class="btn-link">Select All</button>
+                        <button type="button" id="clearAll" class="btn-link">Clear Selection</button>
+                    </div>
+                </div>
+
+                <div id="platformGrid" class="platform-grid">
+                    </div>
+            </div>
+
+            <div class="action-row">
+                <button type="button" id="searchBtn" class="btn-block btn-search">Search Selected Platforms</button>
+                <button type="button" id="clearFormBtn" class="btn-block btn-clear">Clear Form</button>
+            </div>
+        </form>
+
+        <div class="alert-banner">
+            <p><strong>Note:</strong> Since this app opens multiple tabs simultaneously, your browser may block them as pop-ups. Please check your browser's address bar and select <strong>"Always allow pop-ups"</strong> to ensure all selected searches open successfully.</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Configuration Array: Easily add, modify, or extend social networks here
+            const platformsConfig = [
+                { id: 'linkedin', name: 'LinkedIn', domain: 'linkedin.com', icon: '<svg viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>' },
+                { id: 'facebook', name: 'Facebook', domain: 'facebook.com', icon: '<svg viewBox="0 0 24 24"><path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"/></svg>' },
+                { id: 'instagram', name: 'Instagram', domain: 'instagram.com', icon: '<svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.051.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>' },
+                { id: 'tiktok', name: 'TikTok', domain: 'tiktok.com', icon: '<svg viewBox="0 0 24 24"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.17-2.86-.74-3.99-1.72-.28-.24-.53-.51-.77-.79V14a6.75 6.75 0 0 1-6.75 6.75 6.75 6.75 0 0 1-6.75-6.75 6.75 6.75 0 0 1 6.75-6.75c.47 0 .94.05 1.39.14V11.5c-.45-.11-.92-.16-1.39-.16a2.71 2.71 0 0 0-2.71 2.71 2.71 2.71 0 0 0 2.71 2.71 2.71 2.71 0 0 0 2.71-2.71V0h.11z"/></svg>' },
+                { id: 'bluesky', name: 'Bluesky', domain: 'bsky.app', icon: '<svg viewBox="0 0 24 24"><path d="M12 10.58c-.52-1.28-2.3-4.66-4.69-6.5C5.03 2.16 2 2.45 2 5.56c0 1.15.52 4.22 2.5 6.36 1.8 1.95 4.56 2.37 5.76 2.11-.96.22-3.35.87-4.91 2.4-2.12 2.07-1.35 5.57 1.4 5.57 4.14 0 4.82-3.32 5.25-5.32.43 2 1.11 5.32 5.25 5.32 2.75 0 3.52-3.5 1.4-5.57-1.56-1.53-3.95-2.18-4.91-2.4 1.2.26 3.96-.16 5.76-2.11 1.98-2.14 2.5-5.21 2.5-6.36 0-3.11-3.03-3.4-5.31-1.48-2.39 1.84-4.17 5.22-4.69 6.5z"/></svg>' },
+                { id: 'youtube', name: 'YouTube', domain: 'youtube.com', icon: '<svg viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>' }
+            ];
+
+            const platformGrid = document.getElementById('platformGrid');
+            const companyNameInput = document.getElementById('companyName');
+            const companyWebsiteInput = document.getElementById('companyWebsite');
+            const locationInput = document.getElementById('locationInput');
+            const searchBtn = document.getElementById('searchBtn');
+            const clearFormBtn = document.getElementById('clearFormBtn');
+            const selectAllBtn = document.getElementById('selectAll');
+            const clearAllBtn = document.getElementById('clearAll');
+
+            // 1. Initialize Checklist Grid UI Component
+            function renderPlatformGrid() {
+                platformGrid.innerHTML = '';
+                platformsConfig.forEach(platform => {
+                    const label = document.createElement('label');
+                    label.className = 'platform-card checked-active'; // Default checked styling
+                    label.setAttribute('data-id', platform.id);
+                    label.innerHTML = `
+                        <input type="checkbox" value="${platform.id}" checked>
+                        ${platform.icon}
+                        <span>${platform.name}</span>
+                    `;
+                    platformGrid.appendChild(label);
+                });
+            }
+
+            // 2. Synchronize visual box accents on toggle change
+            function updateCheckboxCardStyle(checkboxElement) {
+                const parentCard = checkboxElement.closest('.platform-card');
+                if (checkboxElement.checked) {
+                    parentCard.classList.add('checked-active');
+                } else {
+                    parentCard.classList.remove('checked-active');
+                }
+            }
+
+            // 3. Main Operational Search Sequence Handler
+            function runProfileDiscovery() {
+                const companyName = companyNameInput.value.trim();
+                const locationValue = locationInput.value.trim();
+                const selectedCheckboxes = platformGrid.querySelectorAll('input[type="checkbox"]:checked');
+
+                // Friendly Validation Safeguards
+                if (!companyName) {
+                    alert('Friendly Validation: Please provide a required "Company Name" to begin your search.');
+                    companyNameInput.focus();
+                    return;
+                }
+
+                if (selectedCheckboxes.length === 0) {
+                    alert('Friendly Validation: Please check at least one social media platform ecosystem below to target your queries.');
+                    return;
+                }
+
+                // Process across active networks
+                selectedCheckboxes.forEach(checkbox => {
+                    const id = checkbox.value;
+                    const config = platformsConfig.find(p => p.id === id);
+
+                    if (config) {
+                        // Dynamically build syntax depending on optional location existence
+                        let searchString = `site:${config.domain} ${companyName}`;
+                        if (locationValue) {
+                            searchString += ` ${locationValue}`;
+                        }
+
+                        const googleUrl = `https://www.google.com/search?q=${encodeURIComponent(searchString)}`;
+                        
+                        // Execute seamless independent context windows
+                        window.open(googleUrl, '_blank');
+                    }
+                });
+            }
+
+            // 4. Batch Mutation Helpers
+            function toggleGlobalSelection(shouldSelectAll) {
+                const checkboxes = platformGrid.querySelectorAll('input[type="checkbox"]');
+                checkboxes.forEach(box => {
+                    box.checked = shouldSelectAll;
+                    updateCheckboxCardStyle(box);
+                });
+            }
+
+            // --- Event Bindings Interface Architecture ---
+
+            // Delegate dynamic grid interactive card changes
+            platformGrid.addEventListener('change', (e) => {
+                if (e.target.matches('input[type="checkbox"]')) {
+                    updateCheckboxCardStyle(e.target);
+                }
+            });
+
+            // Form Action Attachments
+            searchBtn.addEventListener('click', runProfileDiscovery);
+            selectAllBtn.addEventListener('click', () => toggleGlobalSelection(true));
+            clearAllBtn.addEventListener('click', () => toggleGlobalSelection(false));
+
+            // Complete Layout Reset Configuration
+            clearFormBtn.addEventListener('click', () => {
+                companyNameInput.value = '';
+                companyWebsiteInput.value = '';
+                locationInput.value = '';
+                toggleGlobalSelection(true); // Re-enforce explicit "all checked by default" rule
+                companyNameInput.focus();
+            });
+
+            // Map keyboard enter access keys to fire targets
+            [companyNameInput, companyWebsiteInput, locationInput].forEach(inputNode => {
+                inputNode.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        runProfileDiscovery();
+                    }
+                });
+            });
+
+            // Run Initial Component Mount Initialization
+            renderPlatformGrid();
+        });
+    </script>
+</body>
+</html>
